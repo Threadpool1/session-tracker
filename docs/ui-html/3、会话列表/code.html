@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>会话列表 - Session Tracker</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary-fixed-variant": "#3d4756",
+                      "on-secondary": "#ffffff",
+                      "inverse-on-surface": "#eff0fa",
+                      "success": "#10B981",
+                      "secondary-fixed-dim": "#bdc7d9",
+                      "page-bg-dark": "#111827",
+                      "secondary-container": "#d6e0f3",
+                      "on-secondary-container": "#596373",
+                      "surface-container": "#ecedf7",
+                      "primary-fixed": "#d8e2ff",
+                      "error-container": "#ffdad6",
+                      "on-surface": "#191b23",
+                      "primary": "#0058be",
+                      "tertiary": "#924700",
+                      "surface-tint": "#005ac2",
+                      "secondary-fixed": "#d9e3f6",
+                      "tertiary-container": "#b75b00",
+                      "on-tertiary-fixed-variant": "#723600",
+                      "on-secondary-fixed": "#121c2a",
+                      "on-primary-container": "#fefcff",
+                      "outline-variant": "#c2c6d6",
+                      "opus-purple": "#7C3AED",
+                      "on-tertiary": "#ffffff",
+                      "secondary": "#555f6f",
+                      "surface-container-low": "#f2f3fd",
+                      "primary-container": "#2170e4",
+                      "surface-bright": "#f9f9ff",
+                      "page-bg-light": "#F57F1FA",
+                      "on-tertiary-fixed": "#311400",
+                      "surface-container-high": "#e6e7f2",
+                      "inquiry-cyan": "#06B6D4",
+                      "surface-dim": "#d8d9e3",
+                      "on-error": "#ffffff",
+                      "outline": "#727785",
+                      "error": "#ba1a1a",
+                      "report-orange": "#F59E0B",
+                      "surface-variant": "#e1e2ec",
+                      "on-error-container": "#93000a",
+                      "on-primary-fixed": "#001a42",
+                      "on-primary-fixed-variant": "#004395",
+                      "inverse-surface": "#2e3038",
+                      "inverse-primary": "#adc6ff",
+                      "warning": "#F59E0B",
+                      "surface": "#f9f9ff",
+                      "debug-red": "#EF4444",
+                      "on-surface-variant": "#424754",
+                      "tertiary-fixed": "#ffdcc6",
+                      "on-primary": "#ffffff",
+                      "sidebar-bg": "#1F2937",
+                      "tertiary-fixed-dim": "#ffb786",
+                      "surface-container-lowest": "#ffffff",
+                      "background": "#f9f9ff",
+                      "surface-container-highest": "#e1e2ec",
+                      "haiku-green": "#10B981",
+                      "on-background": "#191b23",
+                      "primary-fixed-dim": "#adc6ff",
+                      "danger": "#EF4444",
+                      "on-tertiary-container": "#fffbff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "topbar-height": "56px",
+                      "container-max": "1920px",
+                      "stack-md": "1rem",
+                      "card-gap": "1rem",
+                      "page-padding": "1.5rem",
+                      "sidebar-width": "220px",
+                      "stack-xs": "0.25rem"
+              },
+              "fontFamily": {
+                      "label-caps": ["Inter"],
+                      "caption": ["Inter"],
+                      "body-md": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "mono-data": ["JetBrains Mono"],
+                      "metric-hero": ["Inter"],
+                      "body-sm": ["Inter"]
+              },
+              "fontSize": {
+                      "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                      "caption": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+                      "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+                      "headline-md": ["18px", { "lineHeight": "28px", "fontWeight": "600" }],
+                      "mono-data": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+                      "metric-hero": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                      "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        body { background-color: #F5F7FA; }
+        .table-row-hover:hover { background-color: #f2f3fd; }
+    </style>
+</head>
+<body class="text-on-surface font-body-md min-h-screen">
+<!-- SideNavBar -->
+<nav class="flex flex-col h-screen w-[220px] fixed left-0 top-0 z-40 bg-sidebar-bg dark:bg-sidebar-bg">
+<div class="px-6 py-5 flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold text-lg">C</div>
+<div>
+<div class="text-headline-md font-headline-md font-bold text-white">Claude Code</div>
+<div class="text-caption font-caption text-secondary-fixed-dim">Observability</div>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto mt-4">
+<ul class="space-y-1">
+<li><a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="text-label-caps font-label-caps">Dashboard</span></a></li>
+<li><a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#"><span class="material-symbols-outlined text-[20px]">folder</span><span class="text-label-caps font-label-caps">Projects</span></a></li>
+<li><a class="flex items-center gap-3 bg-primary dark:bg-primary-container text-white dark:text-on-primary-container rounded-lg mx-2 my-1 px-4 py-2 scale-95 active:scale-90 transition-transform" href="#"><span class="material-symbols-outlined text-[20px]">history</span><span class="text-label-caps font-label-caps">Sessions</span></a></li>
+<li><a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#"><span class="material-symbols-outlined text-[20px]">terminal</span><span class="text-label-caps font-label-caps">Skills</span></a></li>
+<li><a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#"><span class="material-symbols-outlined text-[20px]">event_note</span><span class="text-label-caps font-label-caps">Events</span></a></li>
+<li><a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#"><span class="material-symbols-outlined text-[20px]">payments</span><span class="text-label-caps font-label-caps">Models</span></a></li>
+<li><a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#"><span class="material-symbols-outlined text-[20px]">difference</span><span class="text-label-caps font-label-caps">File Changes</span></a></li>
+<li><a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#"><span class="material-symbols-outlined text-[20px]">show_chart</span><span class="text-label-caps font-label-caps">Trends</span></a></li>
+<li><a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#"><span class="material-symbols-outlined text-[20px]">speed</span><span class="text-label-caps font-label-caps">Efficiency</span></a></li>
+<li><a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#"><span class="material-symbols-outlined text-[20px]">summarize</span><span class="text-label-caps font-label-caps">Daily Summary</span></a></li>
+</ul>
+</div>
+</nav>
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 left-[220px] h-[56px] flex items-center justify-between px-page-padding z-30 bg-surface-container-lowest dark:bg-page-bg-dark border-b border-outline-variant dark:border-outline">
+<div class="flex items-center gap-6">
+<div class="text-headline-md font-headline-md font-bold text-on-surface dark:text-on-surface-variant">Session Tracker</div>
+<nav class="flex gap-4 h-[56px]">
+<a class="flex items-center h-full px-2 text-primary dark:text-primary-fixed text-primary font-bold border-b-2 border-primary transition-all duration-200" href="#">Project Selector</a>
+</nav>
+</div>
+<div class="flex items-center gap-3">
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant/10 rounded-full transition-all duration-200">
+<span class="material-symbols-outlined">dark_mode</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant/10 rounded-full transition-all duration-200">
+<span class="material-symbols-outlined">language</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="ml-[220px] mt-[56px] p-page-padding">
+<div class="mb-stack-md flex items-center justify-between">
+<h1 class="text-headline-md font-headline-md text-on-surface font-bold">会话列表</h1>
+</div>
+<!-- Filter Bar -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 mb-card-gap flex flex-wrap gap-4 items-end">
+<div class="flex flex-col gap-1 w-64">
+<label class="text-caption font-caption text-on-surface-variant">日期范围</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-2 text-outline text-[20px]">calendar_month</span>
+<input class="w-full pl-10 pr-3 py-2 border border-outline-variant rounded bg-surface text-body-sm font-body-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none" placeholder="2024-05-01 - 2024-05-15" type="text"/>
+</div>
+</div>
+<div class="flex flex-col gap-1 w-48">
+<label class="text-caption font-caption text-on-surface-variant">模型类型</label>
+<div class="relative">
+<select class="w-full pl-3 pr-10 py-2 border border-outline-variant rounded bg-surface text-body-sm font-body-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none appearance-none">
+<option value="">所有模型</option>
+<option value="opus">Claude 3 Opus</option>
+<option value="sonnet">Claude 3 Sonnet</option>
+<option value="haiku">Claude 3 Haiku</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-2 text-outline text-[20px] pointer-events-none">arrow_drop_down</span>
+</div>
+</div>
+<div class="flex flex-col gap-1 flex-1 min-w-[200px]">
+<label class="text-caption font-caption text-on-surface-variant">搜索标签或标题</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-2 text-outline text-[20px]">search</span>
+<input class="w-full pl-10 pr-3 py-2 border border-outline-variant rounded bg-surface text-body-sm font-body-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none" placeholder="输入标签、关键词..." type="text"/>
+</div>
+</div>
+<button class="bg-primary hover:bg-primary-container text-white px-5 py-2 rounded text-body-sm font-body-sm font-semibold transition-colors h-[38px] flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">filter_list</span> 筛选
+            </button>
+</div>
+<!-- Data Table Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low">
+<th class="px-4 py-3 text-label-caps font-label-caps text-on-surface-variant font-semibold">标题</th>
+<th class="px-4 py-3 text-label-caps font-label-caps text-on-surface-variant font-semibold">模型</th>
+<th class="px-4 py-3 text-label-caps font-label-caps text-on-surface-variant font-semibold">类型</th>
+<th class="px-4 py-3 text-label-caps font-label-caps text-on-surface-variant font-semibold text-right">轮次</th>
+<th class="px-4 py-3 text-label-caps font-label-caps text-on-surface-variant font-semibold text-right">Token</th>
+<th class="px-4 py-3 text-label-caps font-label-caps text-on-surface-variant font-semibold text-right">耗时</th>
+<th class="px-4 py-3 text-label-caps font-label-caps text-on-surface-variant font-semibold text-right">费用</th>
+<th class="px-4 py-3 text-label-caps font-label-caps text-on-surface-variant font-semibold">开始时间</th>
+<th class="px-4 py-3 text-label-caps font-label-caps text-on-surface-variant font-semibold">自动标签</th>
+</tr>
+</thead>
+<tbody class="text-body-sm font-body-sm">
+<tr class="border-b border-outline-variant table-row-hover cursor-pointer transition-colors">
+<td class="px-4 py-3 font-medium text-primary hover:underline max-w-[200px] truncate">Refactor user auth module</td>
+<td class="px-4 py-3">
+<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-opus-purple text-white">Opus</span>
+</td>
+<td class="px-4 py-3 text-on-surface-variant">Code Gen</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">12</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">45.2k</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">2m 14s</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">$0.85</td>
+<td class="px-4 py-3 text-on-surface-variant whitespace-nowrap">2024-05-15 14:30</td>
+<td class="px-4 py-3">
+<div class="flex gap-1 flex-wrap">
+<span class="px-2 py-0.5 bg-surface-variant text-on-surface-variant rounded text-[11px]">auth</span>
+<span class="px-2 py-0.5 bg-surface-variant text-on-surface-variant rounded text-[11px]">refactor</span>
+</div>
+</td>
+</tr>
+<tr class="border-b border-outline-variant table-row-hover cursor-pointer transition-colors">
+<td class="px-4 py-3 font-medium text-primary hover:underline max-w-[200px] truncate">Debug database connection pool leak</td>
+<td class="px-4 py-3">
+<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#3B82F6] text-white">Sonnet</span>
+</td>
+<td class="px-4 py-3 text-on-surface-variant">Debugging</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">8</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">18.5k</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">45s</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">$0.12</td>
+<td class="px-4 py-3 text-on-surface-variant whitespace-nowrap">2024-05-15 11:20</td>
+<td class="px-4 py-3">
+<div class="flex gap-1 flex-wrap">
+<span class="px-2 py-0.5 bg-surface-variant text-on-surface-variant rounded text-[11px]">db</span>
+<span class="px-2 py-0.5 bg-surface-variant text-on-surface-variant rounded text-[11px]">urgent</span>
+</div>
+</td>
+</tr>
+<tr class="border-b border-outline-variant table-row-hover cursor-pointer transition-colors">
+<td class="px-4 py-3 font-medium text-primary hover:underline max-w-[200px] truncate">Generate release notes for v2.4.0</td>
+<td class="px-4 py-3">
+<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-haiku-green text-white">Haiku</span>
+</td>
+<td class="px-4 py-3 text-on-surface-variant">Writing</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">2</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">3.1k</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">8s</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">$0.01</td>
+<td class="px-4 py-3 text-on-surface-variant whitespace-nowrap">2024-05-14 16:45</td>
+<td class="px-4 py-3">
+<div class="flex gap-1 flex-wrap">
+<span class="px-2 py-0.5 bg-surface-variant text-on-surface-variant rounded text-[11px]">docs</span>
+</div>
+</td>
+</tr>
+<tr class="border-b border-outline-variant table-row-hover cursor-pointer transition-colors">
+<td class="px-4 py-3 font-medium text-primary hover:underline max-w-[200px] truncate">Optimize React render cycle</td>
+<td class="px-4 py-3">
+<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#3B82F6] text-white">Sonnet</span>
+</td>
+<td class="px-4 py-3 text-on-surface-variant">Optimization</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">15</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">32.8k</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">1m 50s</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">$0.25</td>
+<td class="px-4 py-3 text-on-surface-variant whitespace-nowrap">2024-05-14 09:15</td>
+<td class="px-4 py-3">
+<div class="flex gap-1 flex-wrap">
+<span class="px-2 py-0.5 bg-surface-variant text-on-surface-variant rounded text-[11px]">frontend</span>
+<span class="px-2 py-0.5 bg-surface-variant text-on-surface-variant rounded text-[11px]">react</span>
+</div>
+</td>
+</tr>
+<tr class="border-b border-outline-variant table-row-hover cursor-pointer transition-colors">
+<td class="px-4 py-3 font-medium text-primary hover:underline max-w-[200px] truncate">Design system component analysis</td>
+<td class="px-4 py-3">
+<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-opus-purple text-white">Opus</span>
+</td>
+<td class="px-4 py-3 text-on-surface-variant">Analysis</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">5</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">12.4k</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">1m 05s</td>
+<td class="px-4 py-3 text-right font-mono-data font-mono-data">$0.32</td>
+<td class="px-4 py-3 text-on-surface-variant whitespace-nowrap">2024-05-13 14:00</td>
+<td class="px-4 py-3">
+<div class="flex gap-1 flex-wrap">
+<span class="px-2 py-0.5 bg-surface-variant text-on-surface-variant rounded text-[11px]">ui</span>
+<span class="px-2 py-0.5 bg-surface-variant text-on-surface-variant rounded text-[11px]">design</span>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="px-4 py-4 border-t border-outline-variant bg-surface-container-lowest flex justify-center items-center gap-2">
+<button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container-low disabled:opacity-50 disabled:cursor-not-allowed">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center rounded border border-primary bg-primary text-white text-body-sm font-body-sm font-medium">1</button>
+<button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant text-on-surface hover:bg-surface-container-low text-body-sm font-body-sm font-medium">2</button>
+<button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant text-on-surface hover:bg-surface-container-low text-body-sm font-body-sm font-medium">3</button>
+<span class="text-on-surface-variant">...</span>
+<button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant text-on-surface hover:bg-surface-container-low text-body-sm font-body-sm font-medium">12</button>
+<button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container-low">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</main>
+</body></html>

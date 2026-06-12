@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>事件日志 - Session Tracker</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary-fixed-variant": "#3d4756",
+                      "on-secondary": "#ffffff",
+                      "inverse-on-surface": "#eff0fa",
+                      "success": "#10B981",
+                      "secondary-fixed-dim": "#bdc7d9",
+                      "page-bg-dark": "#111827",
+                      "secondary-container": "#d6e0f3",
+                      "on-secondary-container": "#596373",
+                      "surface-container": "#ecedf7",
+                      "primary-fixed": "#d8e2ff",
+                      "error-container": "#ffdad6",
+                      "on-surface": "#191b23",
+                      "primary": "#0058be",
+                      "tertiary": "#924700",
+                      "surface-tint": "#005ac2",
+                      "secondary-fixed": "#d9e3f6",
+                      "tertiary-container": "#b75b00",
+                      "on-tertiary-fixed-variant": "#723600",
+                      "on-secondary-fixed": "#121c2a",
+                      "on-primary-container": "#fefcff",
+                      "outline-variant": "#c2c6d6",
+                      "opus-purple": "#7C3AED",
+                      "on-tertiary": "#ffffff",
+                      "secondary": "#555f6f",
+                      "surface-container-low": "#f2f3fd",
+                      "primary-container": "#2170e4",
+                      "surface-bright": "#f9f9ff",
+                      "page-bg-light": "#F57F1FA",
+                      "on-tertiary-fixed": "#311400",
+                      "surface-container-high": "#e6e7f2",
+                      "inquiry-cyan": "#06B6D4",
+                      "surface-dim": "#d8d9e3",
+                      "on-error": "#ffffff",
+                      "outline": "#727785",
+                      "error": "#ba1a1a",
+                      "report-orange": "#F59E0B",
+                      "surface-variant": "#e1e2ec",
+                      "on-error-container": "#93000a",
+                      "on-primary-fixed": "#001a42",
+                      "on-primary-fixed-variant": "#004395",
+                      "inverse-surface": "#2e3038",
+                      "inverse-primary": "#adc6ff",
+                      "warning": "#F59E0B",
+                      "surface": "#f9f9ff",
+                      "debug-red": "#EF4444",
+                      "on-surface-variant": "#424754",
+                      "tertiary-fixed": "#ffdcc6",
+                      "on-primary": "#ffffff",
+                      "sidebar-bg": "#1F2937",
+                      "tertiary-fixed-dim": "#ffb786",
+                      "surface-container-lowest": "#ffffff",
+                      "background": "#f9f9ff",
+                      "surface-container-highest": "#e1e2ec",
+                      "haiku-green": "#10B981",
+                      "on-background": "#191b23",
+                      "primary-fixed-dim": "#adc6ff",
+                      "danger": "#EF4444",
+                      "on-tertiary-container": "#fffbff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "topbar-height": "56px",
+                      "container-max": "1920px",
+                      "stack-md": "1rem",
+                      "card-gap": "1rem",
+                      "page-padding": "1.5rem",
+                      "sidebar-width": "220px",
+                      "stack-xs": "0.25rem"
+              },
+              "fontFamily": {
+                      "label-caps": ["Inter"],
+                      "caption": ["Inter"],
+                      "body-md": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "mono-data": ["JetBrains Mono"],
+                      "metric-hero": ["Inter"],
+                      "body-sm": ["Inter"]
+              },
+              "fontSize": {
+                      "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                      "caption": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+                      "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+                      "headline-md": ["18px", { "lineHeight": "28px", "fontWeight": "600" }],
+                      "mono-data": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+                      "metric-hero": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                      "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+        body {
+            background-color: #F5F7FA;
+        }
+        .table-row-hover:hover {
+            background-color: #f2f3fd;
+        }
+    </style>
+</head>
+<body class="text-on-surface font-body-md bg-background antialiased">
+<!-- SideNavBar -->
+<nav class="flex flex-col h-screen w-[220px] fixed left-0 top-0 z-40 bg-sidebar-bg dark:bg-sidebar-bg flat no shadows">
+<div class="p-6 flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-primary flex items-center justify-center text-white font-bold">
+                C
+            </div>
+<div>
+<div class="text-headline-md font-headline-md font-bold text-white">Claude Code</div>
+<div class="text-caption font-caption text-secondary-fixed-dim">Observability</div>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto py-4">
+<div class="px-3 space-y-1">
+<a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 rounded-lg hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="text-label-caps font-label-caps">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 rounded-lg hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="folder">folder</span>
+<span class="text-label-caps font-label-caps">Projects</span>
+</a>
+<a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 rounded-lg hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="text-label-caps font-label-caps">Sessions</span>
+</a>
+<a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 rounded-lg hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span>
+<span class="text-label-caps font-label-caps">Skills</span>
+</a>
+<!-- ACTIVE NAV ITEM -->
+<a class="flex items-center gap-3 bg-primary dark:bg-primary-container text-white dark:text-on-primary-container rounded-lg mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="event_note">event_note</span>
+<span class="text-label-caps font-label-caps">Events</span>
+</a>
+<a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 rounded-lg hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+<span class="text-label-caps font-label-caps">Models</span>
+</a>
+<a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 rounded-lg hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="difference">difference</span>
+<span class="text-label-caps font-label-caps">File Changes</span>
+</a>
+<a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 rounded-lg hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="show_chart">show_chart</span>
+<span class="text-label-caps font-label-caps">Trends</span>
+</a>
+<a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 rounded-lg hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="speed">speed</span>
+<span class="text-label-caps font-label-caps">Efficiency</span>
+</a>
+<a class="flex items-center gap-3 text-on-secondary-fixed-variant dark:text-secondary-fixed-dim hover:text-white mx-2 my-1 px-4 py-2 rounded-lg hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="summarize">summarize</span>
+<span class="text-label-caps font-label-caps">Daily Summary</span>
+</a>
+</div>
+</div>
+</nav>
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 left-[220px] h-[56px] flex items-center justify-between px-page-padding z-30 bg-surface-container-lowest dark:bg-page-bg-dark border-b border-outline-variant dark:border-outline flat no shadows transition-all duration-200">
+<div class="flex items-center gap-6">
+<span class="text-headline-md font-headline-md font-bold text-on-surface dark:text-on-surface-variant">Session Tracker</span>
+<nav class="hidden md:flex gap-4 h-full items-center">
+<a class="text-on-surface-variant dark:text-outline text-body-md font-body-md h-full flex items-center px-2 hover:bg-surface-container-low dark:hover:bg-surface-variant/10" href="#">Project Selector</a>
+</nav>
+</div>
+<div class="flex items-center gap-2 text-primary dark:text-primary-fixed">
+<button class="p-2 rounded-full hover:bg-surface-container-low dark:hover:bg-surface-variant/10">
+<span class="material-symbols-outlined" data-icon="dark_mode">dark_mode</span>
+</button>
+<button class="p-2 rounded-full hover:bg-surface-container-low dark:hover:bg-surface-variant/10">
+<span class="material-symbols-outlined" data-icon="language">language</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="ml-sidebar-width pt-topbar-height min-h-screen p-page-padding">
+<div class="max-w-container-max mx-auto space-y-card-gap">
+<!-- Page Header -->
+<div class="flex items-end justify-between pb-4 border-b border-outline-variant">
+<div>
+<h1 class="text-headline-md font-headline-md text-on-surface mb-1">事件日志</h1>
+<p class="text-caption font-caption text-on-surface-variant">查看和分析系统运行期间的所有记录事件。</p>
+</div>
+<!-- Filters -->
+<div class="flex items-center gap-3">
+<div class="relative">
+<select class="appearance-none bg-surface-container-lowest border border-outline-variant text-on-surface text-body-sm font-body-sm rounded px-3 py-1.5 pr-8 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+<option value="all">所有事件类型</option>
+<option value="compaction">Compaction</option>
+<option value="tool_error">Tool Error</option>
+<option value="auth_failure">Auth Failure</option>
+<option value="api_rate_limit">API Rate Limit</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">arrow_drop_down</span>
+</div>
+</div>
+<div class="relative">
+<select class="appearance-none bg-surface-container-lowest border border-outline-variant text-on-surface text-body-sm font-body-sm rounded px-3 py-1.5 pr-8 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+<option value="today">今天</option>
+<option value="7days">过去 7 天</option>
+<option value="30days">过去 30 天</option>
+<option value="custom">自定义日期范围...</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">arrow_drop_down</span>
+</div>
+</div>
+<button class="bg-surface-container-lowest border border-outline-variant text-on-surface text-body-sm font-body-sm rounded px-3 py-1.5 hover:bg-surface-container-low flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">filter_list</span>
+<span>更多筛选</span>
+</button>
+</div>
+</div>
+<!-- Events Table Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant text-label-caps font-label-caps text-on-surface-variant">
+<th class="py-3 px-4 font-semibold w-48">时间戳 (UTC)</th>
+<th class="py-3 px-4 font-semibold w-64">关联会话</th>
+<th class="py-3 px-4 font-semibold w-40">事件类型</th>
+<th class="py-3 px-4 font-semibold">详细信息</th>
+<th class="py-3 px-4 font-semibold w-16 text-right">操作</th>
+</tr>
+</thead>
+<tbody class="text-body-md font-body-md text-on-surface divide-y divide-outline-variant/50">
+<!-- Row 1 (Error) -->
+<tr class="table-row-hover group transition-colors">
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="text-mono-data font-mono-data text-on-surface-variant">2023-10-27 14:32:01</span>
+</td>
+<td class="py-3 px-4">
+<a class="text-primary hover:underline block truncate w-56" href="#" title="Session-X7B9-Analysis">Session-X7B9-Analysis</a>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-caption font-caption bg-error-container text-on-error-container border border-error/20">
+                                        tool_error
+                                    </span>
+</td>
+<td class="py-3 px-4">
+<div class="text-body-sm font-body-sm text-on-surface truncate max-w-xl" title="Failed to execute python interpreter: Timeout after 30s.">
+<span class="font-semibold text-on-surface">Execution Timeout:</span> Failed to execute python interpreter: Timeout after 30s.
+                                    </div>
+</td>
+<td class="py-3 px-4 text-right">
+<button class="text-on-surface-variant hover:text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[18px]">open_in_new</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="table-row-hover group transition-colors">
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="text-mono-data font-mono-data text-on-surface-variant">2023-10-27 14:30:45</span>
+</td>
+<td class="py-3 px-4">
+<a class="text-primary hover:underline block truncate w-56" href="#" title="Data-Ingest-Pipeline-Q3">Data-Ingest-Pipeline-Q3</a>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-caption font-caption bg-surface-container-high text-on-surface border border-outline-variant">
+                                        compaction
+                                    </span>
+</td>
+<td class="py-3 px-4">
+<div class="text-body-sm font-body-sm text-on-surface truncate max-w-xl" title="Context compacted. Removed 45 older turns. Token count reduced from 105k to 82k.">
+                                        Context compacted. Removed 45 older turns. Token count reduced from 105k to 82k.
+                                    </div>
+</td>
+<td class="py-3 px-4 text-right">
+<button class="text-on-surface-variant hover:text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[18px]">open_in_new</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="table-row-hover group transition-colors">
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="text-mono-data font-mono-data text-on-surface-variant">2023-10-27 14:28:12</span>
+</td>
+<td class="py-3 px-4">
+<a class="text-primary hover:underline block truncate w-56" href="#" title="Session-X7B9-Analysis">Session-X7B9-Analysis</a>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-caption font-caption bg-secondary-container text-on-secondary-container border border-outline-variant">
+                                        tool_call
+                                    </span>
+</td>
+<td class="py-3 px-4">
+<div class="text-body-sm font-body-sm text-on-surface truncate max-w-xl" title="Executed 'read_file' on '/var/log/syslog' successfully.">
+                                        Executed <code class="text-mono-data font-mono-data bg-surface-variant px-1 rounded">read_file</code> on '/var/log/syslog' successfully.
+                                    </div>
+</td>
+<td class="py-3 px-4 text-right">
+<button class="text-on-surface-variant hover:text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[18px]">open_in_new</span>
+</button>
+</td>
+</tr>
+<!-- Row 4 (Warning) -->
+<tr class="table-row-hover group transition-colors">
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="text-mono-data font-mono-data text-on-surface-variant">2023-10-27 14:15:00</span>
+</td>
+<td class="py-3 px-4">
+<a class="text-primary hover:underline block truncate w-56" href="#" title="UI-Refactor-Component-A">UI-Refactor-Component-A</a>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-caption font-caption bg-tertiary-fixed text-on-tertiary-fixed-variant border border-warning/30">
+                                        api_rate_limit
+                                    </span>
+</td>
+<td class="py-3 px-4">
+<div class="text-body-sm font-body-sm text-on-surface truncate max-w-xl" title="Approaching rate limit for Claude 3.5 Sonnet. 95% of quota used.">
+                                        Approaching rate limit for Claude 3.5 Sonnet. 95% of quota used.
+                                    </div>
+</td>
+<td class="py-3 px-4 text-right">
+<button class="text-on-surface-variant hover:text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[18px]">open_in_new</span>
+</button>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="table-row-hover group transition-colors">
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="text-mono-data font-mono-data text-on-surface-variant">2023-10-27 13:55:22</span>
+</td>
+<td class="py-3 px-4">
+<span class="text-on-surface-variant italic text-body-sm">系统全局</span>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-caption font-caption bg-surface-container-high text-on-surface border border-outline-variant">
+                                        system_startup
+                                    </span>
+</td>
+<td class="py-3 px-4">
+<div class="text-body-sm font-body-sm text-on-surface truncate max-w-xl" title="Claude Code service restarted. Build version v1.2.45.">
+                                        Claude Code service restarted. Build version v1.2.45.
+                                    </div>
+</td>
+<td class="py-3 px-4 text-right">
+<button class="text-on-surface-variant hover:text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[18px]">open_in_new</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="bg-surface-container-lowest border-t border-outline-variant px-4 py-3 flex items-center justify-between">
+<div class="text-caption font-caption text-on-surface-variant">
+                        显示 1 到 5 条记录，共 1,248 条
+                    </div>
+<div class="flex gap-1">
+<button class="px-2 py-1 border border-outline-variant rounded text-on-surface-variant hover:bg-surface-container-low disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-[18px] block">chevron_left</span>
+</button>
+<button class="px-3 py-1 border border-primary bg-primary text-white text-body-sm font-body-sm rounded">1</button>
+<button class="px-3 py-1 border border-outline-variant text-on-surface text-body-sm font-body-sm rounded hover:bg-surface-container-low">2</button>
+<button class="px-3 py-1 border border-outline-variant text-on-surface text-body-sm font-body-sm rounded hover:bg-surface-container-low">3</button>
+<span class="px-2 py-1 text-on-surface-variant text-body-sm font-body-sm">...</span>
+<button class="px-3 py-1 border border-outline-variant text-on-surface text-body-sm font-body-sm rounded hover:bg-surface-container-low">250</button>
+<button class="px-2 py-1 border border-outline-variant rounded text-on-surface hover:bg-surface-container-low">
+<span class="material-symbols-outlined text-[18px] block">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

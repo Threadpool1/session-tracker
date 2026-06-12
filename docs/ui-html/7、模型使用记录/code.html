@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>模型使用记录 - Session Tracker</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed-variant": "#3d4756",
+                        "on-secondary": "#ffffff",
+                        "inverse-on-surface": "#eff0fa",
+                        "success": "#10B981",
+                        "secondary-fixed-dim": "#bdc7d9",
+                        "page-bg-dark": "#111827",
+                        "secondary-container": "#d6e0f3",
+                        "on-secondary-container": "#596373",
+                        "surface-container": "#ecedf7",
+                        "primary-fixed": "#d8e2ff",
+                        "error-container": "#ffdad6",
+                        "on-surface": "#191b23",
+                        "primary": "#0058be",
+                        "tertiary": "#924700",
+                        "surface-tint": "#005ac2",
+                        "secondary-fixed": "#d9e3f6",
+                        "tertiary-container": "#b75b00",
+                        "on-tertiary-fixed-variant": "#723600",
+                        "on-secondary-fixed": "#121c2a",
+                        "on-primary-container": "#fefcff",
+                        "outline-variant": "#c2c6d6",
+                        "opus-purple": "#7C3AED",
+                        "on-tertiary": "#ffffff",
+                        "secondary": "#555f6f",
+                        "surface-container-low": "#f2f3fd",
+                        "primary-container": "#2170e4",
+                        "surface-bright": "#f9f9ff",
+                        "page-bg-light": "#F57F1FA",
+                        "on-tertiary-fixed": "#311400",
+                        "surface-container-high": "#e6e7f2",
+                        "inquiry-cyan": "#06B6D4",
+                        "surface-dim": "#d8d9e3",
+                        "on-error": "#ffffff",
+                        "outline": "#727785",
+                        "error": "#ba1a1a",
+                        "report-orange": "#F59E0B",
+                        "surface-variant": "#e1e2ec",
+                        "on-error-container": "#93000a",
+                        "on-primary-fixed": "#001a42",
+                        "on-primary-fixed-variant": "#004395",
+                        "inverse-surface": "#2e3038",
+                        "inverse-primary": "#adc6ff",
+                        "warning": "#F59E0B",
+                        "surface": "#f9f9ff",
+                        "debug-red": "#EF4444",
+                        "on-surface-variant": "#424754",
+                        "tertiary-fixed": "#ffdcc6",
+                        "on-primary": "#ffffff",
+                        "sidebar-bg": "#1F2937",
+                        "tertiary-fixed-dim": "#ffb786",
+                        "surface-container-lowest": "#ffffff",
+                        "background": "#f9f9ff",
+                        "surface-container-highest": "#e1e2ec",
+                        "haiku-green": "#10B981",
+                        "on-background": "#191b23",
+                        "primary-fixed-dim": "#adc6ff",
+                        "danger": "#EF4444",
+                        "on-tertiary-container": "#fffbff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "topbar-height": "56px",
+                        "container-max": "1920px",
+                        "stack-md": "1rem",
+                        "card-gap": "1rem",
+                        "page-padding": "1.5rem",
+                        "sidebar-width": "220px",
+                        "stack-xs": "0.25rem"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["Inter"],
+                        "caption": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "mono-data": ["JetBrains Mono"],
+                        "metric-hero": ["Inter"],
+                        "body-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "caption": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+                        "headline-md": ["18px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "mono-data": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "metric-hero": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer utilities {
+            .glass-panel {
+                @apply bg-surface-container-lowest border border-outline-variant rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.05)] overflow-hidden;
+            }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md text-body-md min-h-screen flex antialiased">
+<!-- SideNavBar -->
+<nav class="flex flex-col h-screen w-[220px] fixed left-0 top-0 z-40 bg-sidebar-bg">
+<div class="h-topbar-height flex items-center px-6 mb-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-primary flex items-center justify-center text-white font-bold text-headline-md">C</div>
+<div>
+<h1 class="text-headline-md font-headline-md font-bold text-white">Claude Code</h1>
+<p class="text-[10px] text-secondary-fixed-dim uppercase tracking-wider opacity-80">Observability</p>
+</div>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto py-2 flex flex-col gap-1">
+<a class="text-on-secondary-fixed-variant hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg flex items-center gap-3 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span class="text-body-md font-body-md">Dashboard</span>
+</a>
+<a class="text-on-secondary-fixed-variant hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg flex items-center gap-3 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined text-[20px]">folder</span>
+<span class="text-body-md font-body-md">Projects</span>
+</a>
+<a class="text-on-secondary-fixed-variant hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg flex items-center gap-3 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined text-[20px]">history</span>
+<span class="text-body-md font-body-md">Sessions</span>
+</a>
+<a class="text-on-secondary-fixed-variant hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg flex items-center gap-3 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+<span class="text-body-md font-body-md">Skills</span>
+</a>
+<a class="text-on-secondary-fixed-variant hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg flex items-center gap-3 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined text-[20px]">event_note</span>
+<span class="text-body-md font-body-md">Events</span>
+</a>
+<a class="bg-primary text-white rounded-lg mx-2 my-1 px-4 py-2 flex items-center gap-3 scale-95 active:scale-90 transition-transform shadow-sm" href="#">
+<span class="material-symbols-outlined text-[20px]">payments</span>
+<span class="text-body-md font-body-md font-semibold">Models</span>
+</a>
+<a class="text-on-secondary-fixed-variant hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg flex items-center gap-3 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined text-[20px]">difference</span>
+<span class="text-body-md font-body-md">File Changes</span>
+</a>
+<a class="text-on-secondary-fixed-variant hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg flex items-center gap-3 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined text-[20px]">show_chart</span>
+<span class="text-body-md font-body-md">Trends</span>
+</a>
+<a class="text-on-secondary-fixed-variant hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg flex items-center gap-3 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined text-[20px]">speed</span>
+<span class="text-body-md font-body-md">Efficiency</span>
+</a>
+<a class="text-on-secondary-fixed-variant hover:text-white mx-2 my-1 px-4 py-2 hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg flex items-center gap-3 scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined text-[20px]">summarize</span>
+<span class="text-body-md font-body-md">Daily Summary</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Wrapper -->
+<div class="ml-[220px] flex-1 flex flex-col min-h-screen">
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 left-[220px] h-[56px] flex items-center justify-between px-page-padding z-30 bg-surface-container-lowest border-b border-outline-variant">
+<div class="flex items-center gap-6">
+<div class="text-headline-md font-headline-md font-bold text-on-surface">Session Tracker</div>
+<nav class="hidden md:flex gap-4">
+<a class="text-on-surface-variant hover:bg-surface-container-low px-3 py-2 rounded-md transition-all duration-200 text-body-md font-body-md" href="#">Project Selector</a>
+</nav>
+</div>
+<div class="flex items-center gap-2">
+<button class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-low transition-all duration-200">
+<span class="material-symbols-outlined">dark_mode</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-low transition-all duration-200">
+<span class="material-symbols-outlined">language</span>
+</button>
+</div>
+</header>
+<!-- Page Content -->
+<main class="mt-[56px] p-page-padding max-w-container-max mx-auto w-full">
+<div class="mb-8 flex justify-between items-end">
+<div>
+<h2 class="text-2xl font-bold text-on-surface mb-2">模型使用记录</h2>
+<p class="text-on-surface-variant text-body-md">监控各模型家族的调用频率、资源消耗及成本分布。</p>
+</div>
+<div class="flex gap-2">
+<button class="px-4 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-sm font-medium hover:bg-surface-container-low flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+                        近 30 天
+                    </button>
+<button class="px-4 py-2 bg-primary text-white rounded-lg text-body-sm font-medium hover:bg-primary-container flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">download</span>
+                        导出报告
+                    </button>
+</div>
+</div>
+<!-- Model Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-card-gap mb-card-gap">
+<!-- Opus Card -->
+<div class="glass-panel p-6 relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-32 h-32 bg-opus-purple/10 rounded-bl-full -mr-16 -mt-16 transition-transform group-hover:scale-110"></div>
+<div class="flex justify-between items-start mb-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-opus-purple/20 text-opus-purple flex items-center justify-center">
+<span class="material-symbols-outlined">psychology</span>
+</div>
+<div>
+<h3 class="text-headline-md font-headline-md font-bold text-on-surface">Claude 3 Opus</h3>
+<span class="inline-block px-2 py-0.5 bg-opus-purple text-white text-[10px] font-bold rounded mt-1 uppercase tracking-wider">Complex Logic</span>
+</div>
+</div>
+<div class="text-right">
+<div class="text-caption font-caption text-on-surface-variant">总调用次数</div>
+<div class="text-metric-hero font-metric-hero text-on-surface">1,248</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4 pt-4 border-t border-outline-variant/50">
+<div>
+<div class="text-caption font-caption text-on-surface-variant mb-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">forum</span> 平均轮次
+                            </div>
+<div class="text-headline-md font-mono-data text-on-surface">14.2</div>
+</div>
+<div>
+<div class="text-caption font-caption text-on-surface-variant mb-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">payments</span> 平均单次费用
+                            </div>
+<div class="text-headline-md font-mono-data text-on-surface">$0.45</div>
+</div>
+</div>
+</div>
+<!-- Sonnet Card -->
+<div class="glass-panel p-6 relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-bl-full -mr-16 -mt-16 transition-transform group-hover:scale-110"></div>
+<div class="flex justify-between items-start mb-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary/20 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined">bolt</span>
+</div>
+<div>
+<h3 class="text-headline-md font-headline-md font-bold text-on-surface">Claude 3.5 Sonnet</h3>
+<span class="inline-block px-2 py-0.5 bg-primary text-white text-[10px] font-bold rounded mt-1 uppercase tracking-wider">Balanced</span>
+</div>
+</div>
+<div class="text-right">
+<div class="text-caption font-caption text-on-surface-variant">总调用次数</div>
+<div class="text-metric-hero font-metric-hero text-on-surface">8,932</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4 pt-4 border-t border-outline-variant/50">
+<div>
+<div class="text-caption font-caption text-on-surface-variant mb-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">forum</span> 平均轮次
+                            </div>
+<div class="text-headline-md font-mono-data text-on-surface">6.8</div>
+</div>
+<div>
+<div class="text-caption font-caption text-on-surface-variant mb-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">payments</span> 平均单次费用
+                            </div>
+<div class="text-headline-md font-mono-data text-on-surface">$0.08</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Visualization Section -->
+<div class="glass-panel p-6">
+<div class="flex justify-between items-center mb-6">
+<div>
+<h3 class="text-headline-md font-headline-md font-bold text-on-surface">Token 效率对比 (近30天)</h3>
+<p class="text-caption font-caption text-on-surface-variant">每日输入与输出 Token 消耗量趋势</p>
+</div>
+<div class="flex items-center gap-4 text-caption font-caption">
+<div class="flex items-center gap-1.5">
+<div class="w-3 h-3 rounded-sm bg-opus-purple"></div>
+<span class="text-on-surface-variant">Opus Tokens</span>
+</div>
+<div class="flex items-center gap-1.5">
+<div class="w-3 h-3 rounded-sm bg-primary"></div>
+<span class="text-on-surface-variant">Sonnet Tokens</span>
+</div>
+</div>
+</div>
+<!-- Simulated Bar Chart -->
+<div class="h-64 flex items-end gap-2 border-b border-l border-outline-variant pb-2 pl-2 relative">
+<!-- Y Axis Labels -->
+<div class="absolute left-[-40px] top-0 bottom-0 flex flex-col justify-between text-[10px] text-on-surface-variant font-mono-data text-right w-8">
+<span>1M</span>
+<span>750K</span>
+<span>500K</span>
+<span>250K</span>
+<span>0</span>
+</div>
+<!-- Bars (Generated via JS below for variety) -->
+<div class="flex-1 flex items-end justify-between h-full px-2 gap-1" id="chart-container">
+<!-- Bars injected by JS -->
+</div>
+</div>
+<!-- X Axis Labels -->
+<div class="flex justify-between text-[10px] text-on-surface-variant font-mono-data mt-2 pl-10">
+<span>10/01</span>
+<span>10/08</span>
+<span>10/15</span>
+<span>10/22</span>
+<span>10/29</span>
+</div>
+</div>
+</main>
+</div>
+<script>
+        // Generate random bars for the chart
+        const chartContainer = document.getElementById('chart-container');
+        const days = 30;
+        
+        for (let i = 0; i < days; i++) {
+            // Sonnet base (higher volume)
+            const sonnetHeight = Math.floor(Math.random() * 50) + 30; 
+            // Opus base (lower volume, occasional spikes)
+            const opusHeight = Math.random() > 0.8 ? Math.floor(Math.random() * 30) + 10 : Math.floor(Math.random() * 10) + 2;
+
+            const dayGroup = document.createElement('div');
+            dayGroup.className = 'flex flex-col-reverse items-center justify-start w-full group relative h-full';
+            
+            // Tooltip
+            const tooltip = document.createElement('div');
+            tooltip.className = 'absolute -top-12 opacity-0 group-hover:opacity-100 transition-opacity bg-inverse-surface text-inverse-on-surface text-[10px] p-1.5 rounded whitespace-nowrap z-10 pointer-events-none font-mono-data';
+            tooltip.innerHTML = `S: ${sonnetHeight}k<br>O: ${opusHeight}k`;
+            
+            // Bar column
+            const barWrapper = document.createElement('div');
+            barWrapper.className = 'w-full max-w-[12px] flex flex-col justify-end gap-[1px] h-full bg-surface-container-low/50 hover:bg-surface-container-low rounded-t transition-colors';
+            
+            const sonnetBar = document.createElement('div');
+            sonnetBar.className = 'w-full bg-primary/80 group-hover:bg-primary transition-colors rounded-t-sm';
+            sonnetBar.style.height = `${sonnetHeight}%`;
+            
+            const opusBar = document.createElement('div');
+            opusBar.className = 'w-full bg-opus-purple/80 group-hover:bg-opus-purple transition-colors rounded-t-sm';
+            opusBar.style.height = `${opusHeight}%`;
+
+            barWrapper.appendChild(opusBar);
+            barWrapper.appendChild(sonnetBar);
+            
+            dayGroup.appendChild(tooltip);
+            dayGroup.appendChild(barWrapper);
+            
+            chartContainer.appendChild(dayGroup);
+        }
+    </script>
+</body></html>

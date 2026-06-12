@@ -1,0 +1,30 @@
+# Python（backend + hooks）
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+*.egg
+
+# Node（frontend）
+node_modules/
+dist/
+
+# 环境变量（含密钥，不能提交）
+.env
+.env.local
+.env.production
+
+# IDE
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 运行时数据
+.claude/sessions/fallback.jsonl
+*.log

@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx prettier *)",
+      "Bash(npm list *)",
+      "Bash(npm install *)",
+      "Bash(npm init *)",
+      "Bash(npm root *)",
+      "Bash(where npx *)",
+      "Bash(pip install *)",
+      "Bash(powershell *)",
+      "WebSearch",
+      "WebFetch(domain:hexdocs.pm)",
+      "Bash(npx skills *)",
+      "Bash(git remote *)",
+      "Bash(git add *)"
+    ]
+  }
+}

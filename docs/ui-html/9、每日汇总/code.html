@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Session Tracker - Daily Summary</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed-variant": "#3d4756",
+                        "on-secondary": "#ffffff",
+                        "inverse-on-surface": "#eff0fa",
+                        "success": "#10B981",
+                        "secondary-fixed-dim": "#bdc7d9",
+                        "page-bg-dark": "#111827",
+                        "secondary-container": "#d6e0f3",
+                        "on-secondary-container": "#596373",
+                        "surface-container": "#ecedf7",
+                        "primary-fixed": "#d8e2ff",
+                        "error-container": "#ffdad6",
+                        "on-surface": "#191b23",
+                        "primary": "#0058be",
+                        "tertiary": "#924700",
+                        "surface-tint": "#005ac2",
+                        "secondary-fixed": "#d9e3f6",
+                        "tertiary-container": "#b75b00",
+                        "on-tertiary-fixed-variant": "#723600",
+                        "on-secondary-fixed": "#121c2a",
+                        "on-primary-container": "#fefcff",
+                        "outline-variant": "#c2c6d6",
+                        "opus-purple": "#7C3AED",
+                        "on-tertiary": "#ffffff",
+                        "secondary": "#555f6f",
+                        "surface-container-low": "#f2f3fd",
+                        "primary-container": "#2170e4",
+                        "surface-bright": "#f9f9ff",
+                        "page-bg-light": "#F57F1FA",
+                        "on-tertiary-fixed": "#311400",
+                        "surface-container-high": "#e6e7f2",
+                        "inquiry-cyan": "#06B6D4",
+                        "surface-dim": "#d8d9e3",
+                        "on-error": "#ffffff",
+                        "outline": "#727785",
+                        "error": "#ba1a1a",
+                        "report-orange": "#F59E0B",
+                        "surface-variant": "#e1e2ec",
+                        "on-error-container": "#93000a",
+                        "on-primary-fixed": "#001a42",
+                        "on-primary-fixed-variant": "#004395",
+                        "inverse-surface": "#2e3038",
+                        "inverse-primary": "#adc6ff",
+                        "warning": "#F59E0B",
+                        "surface": "#f9f9ff",
+                        "debug-red": "#EF4444",
+                        "on-surface-variant": "#424754",
+                        "tertiary-fixed": "#ffdcc6",
+                        "on-primary": "#ffffff",
+                        "sidebar-bg": "#1F2937",
+                        "tertiary-fixed-dim": "#ffb786",
+                        "surface-container-lowest": "#ffffff",
+                        "background": "#f9f9ff",
+                        "surface-container-highest": "#e1e2ec",
+                        "haiku-green": "#10B981",
+                        "on-background": "#191b23",
+                        "primary-fixed-dim": "#adc6ff",
+                        "danger": "#EF4444",
+                        "on-tertiary-container": "#fffbff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "topbar-height": "56px",
+                        "container-max": "1920px",
+                        "stack-md": "1rem",
+                        "card-gap": "1rem",
+                        "page-padding": "1.5rem",
+                        "sidebar-width": "220px",
+                        "stack-xs": "0.25rem"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["Inter"],
+                        "caption": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "mono-data": ["jetbrainsMono", "monospace"],
+                        "metric-hero": ["Inter"],
+                        "body-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "caption": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+                        "headline-md": ["18px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "mono-data": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "metric-hero": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: theme('colors.background'); }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+</head>
+<body class="text-on-background font-body-md text-body-md antialiased flex">
+<!-- SideNavBar (Shared Component) -->
+<nav class="fixed left-0 top-0 h-screen w-[220px] bg-sidebar-bg flex flex-col z-40 text-on-secondary-fixed-variant">
+<!-- Header -->
+<div class="px-4 py-6 border-b border-on-secondary-fixed-variant/20 flex flex-col gap-1">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+</div>
+<div class="flex flex-col">
+<span class="text-headline-md font-headline-md font-bold text-white">Claude Code</span>
+<span class="text-caption font-caption text-secondary-fixed-dim">Observability</span>
+</div>
+</div>
+</div>
+<!-- Navigation Tabs -->
+<div class="flex-1 overflow-y-auto py-4 flex flex-col gap-1">
+<a class="flex items-center gap-3 mx-2 my-1 px-4 py-2 text-label-caps font-label-caps text-on-secondary-fixed-variant hover:text-white hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined text-[18px]">dashboard</span> Dashboard
+            </a>
+<a class="flex items-center gap-3 mx-2 my-1 px-4 py-2 text-label-caps font-label-caps text-on-secondary-fixed-variant hover:text-white hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined text-[18px]">folder</span> Projects
+            </a>
+<a class="flex items-center gap-3 mx-2 my-1 px-4 py-2 text-label-caps font-label-caps text-on-secondary-fixed-variant hover:text-white hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined text-[18px]">history</span> Sessions
+            </a>
+<a class="flex items-center gap-3 mx-2 my-1 px-4 py-2 text-label-caps font-label-caps text-on-secondary-fixed-variant hover:text-white hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined text-[18px]">terminal</span> Skills
+            </a>
+<a class="flex items-center gap-3 mx-2 my-1 px-4 py-2 text-label-caps font-label-caps text-on-secondary-fixed-variant hover:text-white hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined text-[18px]">event_note</span> Events
+            </a>
+<a class="flex items-center gap-3 mx-2 my-1 px-4 py-2 text-label-caps font-label-caps text-on-secondary-fixed-variant hover:text-white hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined text-[18px]">payments</span> Models
+            </a>
+<a class="flex items-center gap-3 mx-2 my-1 px-4 py-2 text-label-caps font-label-caps text-on-secondary-fixed-variant hover:text-white hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined text-[18px]">difference</span> File Changes
+            </a>
+<a class="flex items-center gap-3 mx-2 my-1 px-4 py-2 text-label-caps font-label-caps text-on-secondary-fixed-variant hover:text-white hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined text-[18px]">show_chart</span> Trends
+            </a>
+<a class="flex items-center gap-3 mx-2 my-1 px-4 py-2 text-label-caps font-label-caps text-on-secondary-fixed-variant hover:text-white hover:bg-on-secondary-fixed-variant/50 transition-colors duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined text-[18px]">speed</span> Efficiency
+            </a>
+<!-- ACTIVE TAB -->
+<a class="flex items-center gap-3 bg-primary text-white mx-2 my-1 px-4 py-2 text-label-caps font-label-caps rounded-lg" href="#">
+<span class="material-symbols-outlined text-[18px]">summarize</span> Daily Summary
+            </a>
+</div>
+</nav>
+<!-- TopNavBar (Shared Component) -->
+<header class="fixed top-0 right-0 left-[220px] h-[56px] flex items-center justify-between px-page-padding z-30 bg-surface-container-lowest border-b border-outline-variant">
+<div class="flex items-center gap-4">
+<span class="text-headline-md font-headline-md font-bold text-on-surface">Session Tracker</span>
+<div class="h-6 w-px bg-outline-variant mx-2"></div>
+<nav class="flex items-center">
+<a class="text-body-md font-body-md text-on-surface-variant hover:text-primary transition-colors" href="#">Project Selector</a>
+</nav>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant">
+<button class="hover:bg-surface-container-low p-2 rounded-full transition-all duration-200 flex items-center justify-center">
+<span class="material-symbols-outlined">dark_mode</span>
+</button>
+<button class="hover:bg-surface-container-low p-2 rounded-full transition-all duration-200 flex items-center justify-center">
+<span class="material-symbols-outlined">language</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="ml-[220px] pt-[56px] min-h-screen w-full">
+<div class="p-page-padding max-w-container-max mx-auto flex flex-col gap-stack-md">
+<!-- Page Header -->
+<div class="flex justify-between items-end mb-2">
+<div>
+<h1 class="text-metric-hero font-metric-hero text-on-surface tracking-tight">每日汇总</h1>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-1">查看系统日常运行的核心指标与消耗情况。</p>
+</div>
+<div class="flex gap-3">
+<button class="border border-primary text-primary px-4 py-2 rounded flex items-center gap-2 text-label-caps font-label-caps hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span> 过去 7 天
+                    </button>
+<button class="bg-primary text-white px-4 py-2 rounded flex items-center gap-2 text-label-caps font-label-caps hover:bg-surface-tint transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px]">download</span> 导出 CSV
+                    </button>
+</div>
+</div>
+<!-- KPI Overview Cards (Bento Style) -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-card-gap">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col gap-2 relative overflow-hidden">
+<div class="absolute right-0 top-0 opacity-5 -mt-4 -mr-4 text-[100px] pointer-events-none">
+<span class="material-symbols-outlined">database</span>
+</div>
+<span class="text-label-caps font-label-caps text-on-surface-variant uppercase">今日 Token 总和</span>
+<span class="text-metric-hero font-metric-hero text-on-surface">2.45M</span>
+<div class="text-caption font-caption text-success flex items-center gap-1 mt-auto">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +12.4% 环比
+                    </div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col gap-2 relative overflow-hidden">
+<div class="absolute right-0 top-0 opacity-5 -mt-4 -mr-4 text-[100px] pointer-events-none">
+<span class="material-symbols-outlined">payments</span>
+</div>
+<span class="text-label-caps font-label-caps text-on-surface-variant uppercase">今日总费用</span>
+<span class="text-metric-hero font-metric-hero text-on-surface">$34.20</span>
+<div class="text-caption font-caption text-error flex items-center gap-1 mt-auto">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +8.1% 环比
+                    </div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col gap-2 relative overflow-hidden">
+<div class="absolute right-0 top-0 opacity-5 -mt-4 -mr-4 text-[100px] pointer-events-none">
+<span class="material-symbols-outlined">forum</span>
+</div>
+<span class="text-label-caps font-label-caps text-on-surface-variant uppercase">总会话数</span>
+<span class="text-metric-hero font-metric-hero text-on-surface">892</span>
+<div class="text-caption font-caption text-success flex items-center gap-1 mt-auto">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +2.3% 环比
+                    </div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col gap-2 relative overflow-hidden">
+<div class="absolute right-0 top-0 opacity-5 -mt-4 -mr-4 text-[100px] pointer-events-none">
+<span class="material-symbols-outlined">memory</span>
+</div>
+<span class="text-label-caps font-label-caps text-on-surface-variant uppercase">平均缓存命中率</span>
+<span class="text-metric-hero font-metric-hero text-on-surface">86.4%</span>
+<div class="text-caption font-caption text-success flex items-center gap-1 mt-auto">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +0.5% 环比
+                    </div>
+</div>
+</div>
+<!-- Data Table Section -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm mt-4">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse whitespace-nowrap">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="py-3 px-5 text-label-caps font-label-caps text-on-surface-variant font-medium">日期</th>
+<th class="py-3 px-5 text-label-caps font-label-caps text-on-surface-variant font-medium text-right">会话数</th>
+<th class="py-3 px-5 text-label-caps font-label-caps text-on-surface-variant font-medium text-right">Token 总和</th>
+<th class="py-3 px-5 text-label-caps font-label-caps text-on-surface-variant font-medium text-right">总耗时</th>
+<th class="py-3 px-5 text-label-caps font-label-caps text-on-surface-variant font-medium text-right">总费用</th>
+<th class="py-3 px-5 text-label-caps font-label-caps text-on-surface-variant font-medium">类型分布</th>
+<th class="py-3 px-5 text-label-caps font-label-caps text-on-surface-variant font-medium text-right">缓存命中率</th>
+</tr>
+</thead>
+<tbody class="text-body-md font-body-md text-on-surface divide-y divide-outline-variant/50">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors duration-150 group">
+<td class="py-3 px-5 text-mono-data font-mono-data text-on-surface-variant group-hover:text-primary transition-colors">2023-10-27</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right">892</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right">2,450,120</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right">12h 45m</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right font-medium">$34.20</td>
+<td class="py-3 px-5 flex gap-2 items-center">
+<span class="bg-opus-purple/10 border border-opus-purple/20 text-opus-purple px-2 py-0.5 rounded text-caption font-caption inline-flex items-center gap-1">Opus 30%</span>
+<span class="bg-primary/10 border border-primary/20 text-primary px-2 py-0.5 rounded text-caption font-caption inline-flex items-center gap-1">Sonnet 50%</span>
+<span class="bg-haiku-green/10 border border-haiku-green/20 text-haiku-green px-2 py-0.5 rounded text-caption font-caption inline-flex items-center gap-1">Haiku 20%</span>
+</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right text-success">86.4%</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors duration-150 group">
+<td class="py-3 px-5 text-mono-data font-mono-data text-on-surface-variant group-hover:text-primary transition-colors">2023-10-26</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right">875</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right">2,180,500</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right">11h 20m</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right font-medium">$31.45</td>
+<td class="py-3 px-5 flex gap-2 items-center">
+<span class="bg-opus-purple/10 border border-opus-purple/20 text-opus-purple px-2 py-0.5 rounded text-caption font-caption inline-flex items-center gap-1">Opus 25%</span>
+<span class="bg-primary/10 border border-primary/20 text-primary px-2 py-0.5 rounded text-caption font-caption inline-flex items-center gap-1">Sonnet 55%</span>
+<span class="bg-haiku-green/10 border border-haiku-green/20 text-haiku-green px-2 py-0.5 rounded text-caption font-caption inline-flex items-center gap-1">Haiku 20%</span>
+</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right text-success">85.9%</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors duration-150 group">
+<td class="py-3 px-5 text-mono-data font-mono-data text-on-surface-variant group-hover:text-primary transition-colors">2023-10-25</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right">910</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right">2,600,000</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right">13h 10m</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right font-medium">$38.10</td>
+<td class="py-3 px-5 flex gap-2 items-center">
+<span class="bg-opus-purple/10 border border-opus-purple/20 text-opus-purple px-2 py-0.5 rounded text-caption font-caption inline-flex items-center gap-1">Opus 35%</span>
+<span class="bg-primary/10 border border-primary/20 text-primary px-2 py-0.5 rounded text-caption font-caption inline-flex items-center gap-1">Sonnet 45%</span>
+<span class="bg-haiku-green/10 border border-haiku-green/20 text-haiku-green px-2 py-0.5 rounded text-caption font-caption inline-flex items-center gap-1">Haiku 20%</span>
+</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right text-success">87.1%</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors duration-150 group">
+<td class="py-3 px-5 text-mono-data font-mono-data text-on-surface-variant group-hover:text-primary transition-colors">2023-10-24</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right">820</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right">1,950,400</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right">9h 45m</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right font-medium">$28.90</td>
+<td class="py-3 px-5 flex gap-2 items-center">
+<span class="bg-opus-purple/10 border border-opus-purple/20 text-opus-purple px-2 py-0.5 rounded text-caption font-caption inline-flex items-center gap-1">Opus 20%</span>
+<span class="bg-primary/10 border border-primary/20 text-primary px-2 py-0.5 rounded text-caption font-caption inline-flex items-center gap-1">Sonnet 60%</span>
+<span class="bg-haiku-green/10 border border-haiku-green/20 text-haiku-green px-2 py-0.5 rounded text-caption font-caption inline-flex items-center gap-1">Haiku 20%</span>
+</td>
+<td class="py-3 px-5 text-mono-data font-mono-data text-right text-success">84.2%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination footer placeholder -->
+<div class="bg-surface-container-lowest border-t border-outline-variant p-3 flex justify-between items-center text-caption font-caption text-on-surface-variant">
+<span>显示 1 至 4 项，共 30 项记录</span>
+<div class="flex gap-1">
+<button class="px-2 py-1 border border-outline-variant rounded hover:bg-surface-container-low disabled:opacity-50" disabled="">上一页</button>
+<button class="px-2 py-1 border border-outline-variant rounded hover:bg-surface-container-low">下一页</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>
