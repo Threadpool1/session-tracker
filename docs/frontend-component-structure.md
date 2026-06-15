@@ -375,7 +375,7 @@ DailySummary.vue
 
 ## 四、组件清单汇总
 
-### 全局 Shell（6 个）
+### 全局 Shell（8 个）
 
 | 组件 | 文件路径 | 用途 |
 |------|---------|------|
@@ -420,6 +420,13 @@ DailySummary.vue
 | `TurnCard` | `components/session/TurnCard.vue` | 单个轮次卡片 |
 | `ToolCallItem` | `components/session/ToolCallItem.vue` | 工具调用项 |
 
+### 页面专用子组件（2 个）
+
+| 组件 | 文件路径 | 用途 |
+|------|---------|------|
+| `ModelCard` | `components/models/ModelCard.vue` | 模型使用卡片（模型记录页） |
+| `InsightItem` | `components/stats/InsightItem.vue` | 智能洞察条目（趋势分析页） |
+
 ### 页面组件（12 个）
 
 | 页面 | 文件路径 | 对应 UI 原型 |
@@ -457,3 +464,51 @@ DailySummary.vue
 | 每日汇总 | ×4 | ×1 | ×1 | — | ×N×3 | — |
 | 趋势分析 | ×3 | — | — | StackedBar+Line×3 | — | InsightItem |
 | 效率报告 | ×2 | ×1 | — | Pie+ProgressBar | — | — |
+
+---
+
+## 六、路由注册与菜单自动生成
+
+路由集中在一个文件，菜单从路由配置自动生成，避免手动维护两份路径：
+
+```js
+// router/index.js
+const routes = [
+  {
+    path: '/',
+    name: 'Dashboard',
+    component: () => import('@/views/Dashboard.vue'),
+    meta: { title: '仪表盘', icon: 'DataBoard', menu: 'home' }
+  },
+  {
+    path: '/models',
+    name: 'ModelRecord',
+    component: () => import('@/views/ModelRecord.vue'),
+    meta: { title: '模型使用记录', icon: 'Cpu', menu: 'models' }
+  },
+  {
+    path: '/models/prices',
+    name: 'ModelPriceManage',
+    component: () => import('@/views/ModelPriceManage.vue'),
+    meta: { title: '模型单价管理', icon: 'Money', menu: 'models' }
+  },
+  // 新增页面 = 加一个路由对象
+]
+```
+
+侧边栏 `SideNavBar.vue` 从 `routes` 提取 `meta.menu` 分组和 `meta.title`、`meta.icon` 自动渲染菜单项，新增页面只需加路由对象，不需要改菜单组件。
+
+---
+
+## 七、组件复用约定
+
+```
+components/
+├── common/          ← 跨页面通用组件（StatCard、DataTable、Pagination 等）
+├── charts/          ← 图表组件（StackedBarChart、PieChart、LineChart、ProgressBar）
+├── session/         ← 会话模块专用组件（TurnTimeline、TurnCard、ToolCallItem）
+└── layout/          ← 布局组件（AppLayout、SideNavBar、TopNavBar、PageHeader）
+
+新增功能 = 先看 common/ 和 charts/ 有没有能复用的
+       = 没有 → 按功能放在对应目录
+```

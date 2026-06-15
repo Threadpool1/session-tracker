@@ -1,0 +1,46 @@
+from sqlalchemy import Column, BigInteger, String, Integer, DateTime, JSON, SmallInteger
+from app.core.database import Base
+
+
+class Session(Base):
+    __tablename__ = "session"
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    session_id = Column(String(64), unique=True, nullable=False)
+    project_id = Column(BigInteger)
+    status = Column(String(20), default="pending")
+    title = Column(String(500))
+    session_type = Column(String(50))
+    source = Column(String(20))
+    model = Column(String(100))
+    permission_mode = Column(String(50))
+    start_time = Column(DateTime)
+    end_time = Column(DateTime)
+    duration_seconds = Column(Integer)
+    turn_count = Column(Integer)
+    user_message_count = Column(Integer)
+    total_input_tokens = Column(Integer)
+    total_output_tokens = Column(Integer)
+    cache_read_tokens = Column(Integer, default=0)
+    cache_creation_tokens = Column(Integer, default=0)
+    tool_calls_total = Column(Integer, default=0)
+    tool_calls_write = Column(Integer, default=0)
+    tool_calls_edit = Column(Integer, default=0)
+    tool_calls_bash = Column(Integer, default=0)
+    tool_calls_read = Column(Integer, default=0)
+    tool_calls_grep = Column(Integer, default=0)
+    tool_calls_glob = Column(Integer, default=0)
+    tool_calls_agent = Column(Integer, default=0)
+    tool_calls_other = Column(Integer, default=0)
+    compaction_count = Column(Integer, default=0)
+    interrupt_count = Column(Integer, default=0)
+    permission_deny_count = Column(Integer, default=0)
+    tool_error_count = Column(Integer, default=0)
+    files_created = Column(Integer, default=0)
+    files_modified = Column(Integer, default=0)
+    files_deleted = Column(Integer, default=0)
+    file_changes_detail = Column(JSON)
+    estimated_cost_usd = Column(Integer)  # DECIMAL mapped via Float in queries
+    tags = Column(JSON)
+    transcript_path = Column(String(500))
+    session_metadata = Column(JSON)

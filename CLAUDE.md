@@ -18,8 +18,9 @@
 | `session-observability-design.md` | 需求文档：数据模型、6 张表、Hook 流程、标签规则、API 设计 |
 | `project-structure-design.md`     | 工程结构：后端 FastAPI、前端 Vue 3、Hook 脚本、Git 规范   |
 | `ui-design-requirements.md`       | UI 需求：12 页布局、中英切换、深浅主题、颜色系统          |
-| `api-reference.md`                | API 参考：31 个端点，含请求/响应示例                      |
-| `frontend-component-structure.md` | 组件结构：37 个 Vue 组件，含树形嵌套和 Props              |
+| `api-reference.md`                | API 参考：35 个端点，含请求/响应示例                      |
+| `frontend-component-structure.md` | 组件结构：39 个 Vue 组件，含树形嵌套和 Props              |
+| `implementation-plan.md`          | 执行计划：4 个 Phase 的详细任务分解                       |
 | `ui-html/`                        | UI 原型：12 个页面的 HTML 设计稿                          |
 
 ---
@@ -213,8 +214,8 @@ session-tracker/                    ← 独立 Git 仓库
 | ----- | ---------------------------------------------------------------- | ------ |
 | 1     | 基础设施：schema.sql + .env + db_utils.py + model_price 种子数据 | 待开发 |
 | 2     | 数据采集：session-start.py + session-stop.py + 异常降级          | 待开发 |
-| 3     | Web API：FastAPI 31 个端点 + Swagger                             | 待开发 |
-| 4     | Web 前端：Vue 3 12 页 + 37 组件                                  | 待开发 |
+| 3     | Web API：FastAPI 35 个端点 + Swagger                             | 待开发 |
+| 4     | Web 前端：Vue 3 12 页 + 39 组件                                  | 待开发 |
 | 5     | 增强：数据归档 + 标签扩展 + 多项目支持                           | 后期   |
 
 ---
@@ -252,15 +253,58 @@ alembic upgrade head
 前端：api/ 加接口 → views/ 加页面 → router/ 加路由 → SideMenu 自动渲染
 ```
 
+### 开发纪律
+
+1. **前端页面必须参照 UI 设计稿开发**：`docs/ui-html/` 中的 12 个页面 HTML 原型即为页面布局和样式的标准参考，页面样式不要改动
+2. **严格按照计划执行**：按 Phase 1→2→3→4 顺序开发，不要扩散多余功能
+3. **以需求文档为准**：`docs/session-observability-design.md` 是需求规格的唯一权威来源，如有争议或不确定的地方，先提问再动手
+4. **跨文档一致性**：修改涉及数据模型时，同步更新 `api-reference.md` 和 `frontend-component-structure.md` 中相关定义
+
 ---
 
-## 十二、待办（下次开发时优先处理）
+## 十二、执行进度
 
-1. 生成 `schema.sql`（6 张表 DDL）
-2. 创建 `db_utils.py`
-3. 创建 `session-start.py`
-4. 创建 `session-stop.py`（需准备测试 transcript JSONL）
-5. 配置 `.env`
-6. 初始化 FastAPI 项目
-7. 初始化 Vue 3 项目
-8. 补充 model_price 种子数据
+> 依据 `docs/implementation-plan.md`，完成一项标记一项。
+
+### Phase 1：基础设施
+
+- [x] 创建 `.env` / `.env.example` 配置文件
+- [x] 生成 `backend/schema.sql`（6 张表 DDL）
+- [x] 创建 `hooks/db_utils.py` 公共模块
+- [x] model_price 种子数据（opus/sonnet/haiku）
+- [x] MySQL 建库建表，种子数据导入
+- [x] pip 安装 pymysql + python-dotenv
+
+### Phase 2：数据采集
+
+- [x] 创建 `hooks/session-start.py`（SessionStart Hook）
+- [x] 创建 `hooks/_project_init.py`（异步项目扫描）
+- [x] 创建 `hooks/session-stop.py`（Stop Hook + transcript 解析）
+- [x] 注册 SessionStart + Stop 到 `.claude/settings.json`
+- [x] 集成测试（session/turn/skill/event/tags 写入验证）
+- [x] 异常降级（fallback.jsonl + 重试恢复）
+- [x] turn_metadata JSON（tools 明细 + user_prompt + success_rate 定义）
+
+### Phase 3：Web API
+
+- [x] 初始化 FastAPI 项目（`backend/app/`）
+- [x] 6 个 SQLAlchemy ORM 模型
+- [x] 8 个 Pydantic Schema 模块
+- [x] 8 个 API 路由模块（35 个端点）
+- [x] 4 个 Service（含标签自动生成）
+- [x] 服务启动验证（全部端点 200 OK）
+- [x] Swagger 文档可访问（`/docs`）
+
+### Phase 4：Web 前端
+
+- [x] 初始化 Vue 3 + Vite 项目（`frontend/`）
+- [x] 全局 Shell：AppLayout + TopNavBar + SideNavBar + PageHeader
+- [x] 路由 12 条 + 菜单自动渲染
+- [x] 国际化 zh-CN.json + en.json + 切换按钮
+- [x] 深浅主题切换
+- [x] API 代理（`/api` → `:8000`）
+- [x] P0 页面：仪表盘 + 会话列表 + 会话详情（功能完备）
+- [x] P1-P3 页面：9 个页面已实现（数据表格+图表+筛选+导出）
+- [x] 4 个图表组件（StackedBarChart/PieChart/LineChart）
+- [x] 测试数据（3 会话/7 轮次/2 Skill/2 事件）
+- [x] 前端编译通过，12 页均可访问

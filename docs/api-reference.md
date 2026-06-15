@@ -11,6 +11,10 @@
 - [1. 项目（Projects）](#1-项目projects)
 - [2. 会话（Sessions）](#2-会话sessions)
 - [3. 轮次（Turns）](#3-轮次turns)
+  - [3.1 轮次列表](#31-轮次列表)
+  - [3.2 会话 Skill 列表](#32-会话-skill-列表)
+  - [3.3 会话事件列表](#33-会话事件列表)
+  - [3.4 会话文件变更](#34-会话文件变更)
 - [4. Skill](#4-skill)
 - [5. 事件（Events）](#5-事件events)
 - [6. 模型（Models）](#6-模型models)
@@ -309,6 +313,76 @@ GET /api/v1/sessions/{id}/turns
 ```
 
 ---
+### 3.2 会话 Skill 列表
+
+```
+GET /api/v1/sessions/{id}/skills
+```
+
+**响应**：
+
+```json
+{
+  "items": [
+    {
+      "skill_name": "iuap-c-report-sqlgen",
+      "skill_description": "旗舰版报表 SQL 生成技能",
+      "call_count": 3,
+      "first_call_at": "2026-06-12T10:05:00",
+      "last_call_at": "2026-06-12T10:15:00"
+    }
+  ]
+}
+```
+
+---
+
+### 3.3 会话事件列表
+
+```
+GET /api/v1/sessions/{id}/events
+```
+
+**响应**：
+
+```json
+{
+  "items": [
+    {
+      "id": 501,
+      "event_type": "interruption",
+      "event_time": "2026-06-12T10:08:30",
+      "turn_index": 3,
+      "event_detail": "用户打断模型响应"
+    }
+  ]
+}
+```
+
+---
+
+### 3.4 会话文件变更
+
+```
+GET /api/v1/sessions/{id}/file-changes
+```
+
+**响应**：
+
+```json
+{
+  "files_created": 2,
+  "files_modified": 3,
+  "files_deleted": 0,
+  "file_types": [
+    {"type": "java", "count": 3},
+    {"type": "xml", "count": 1},
+    {"type": "md", "count": 1}
+  ]
+}
+```
+
+---
 
 ## 4. Skill
 
@@ -506,7 +580,7 @@ GET /api/v1/models/stats
 
 ---
 
-### 6.1 导出模型使用统计
+### 6.2 导出模型使用统计
 
 ```
 GET /api/v1/models/stats/export
@@ -839,6 +913,19 @@ GET /api/v1/stats/trend
 }
 ```
 
+**响应**（metric=latency）：
+
+```json
+{
+  "period": "30d",
+  "metric": "latency",
+  "data": [
+    {"date": "2026-05-14", "avg_ms": 12400, "p95_ms": 25000},
+    {"date": "2026-05-15", "avg_ms": 10800, "p95_ms": 22000}
+  ]
+}
+```
+
 ---
 
 ### 8.5 按类型统计
@@ -848,6 +935,8 @@ GET /api/v1/stats/by-type
 ```
 
 **查询参数**：`date_from`, `date_to`, `project_id`
+
+> **success_rate 定义**：`tool_error_count=0 AND interrupt_count=0 AND permission_deny_count=0 AND status='complete'` 的会话占比。
 
 **响应**：
 

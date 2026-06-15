@@ -1,0 +1,40 @@
+{
+  "menu": {
+    "dashboard": "Dashboard",
+    "manage": "Manage",
+    "projects": "Projects",
+    "sessions": "Sessions",
+    "skills": "Skills",
+    "events": "Event Log",
+    "models": "Models",
+    "usageRecords": "Usage Records",
+    "pricing": "Pricing",
+    "fileChanges": "File Changes",
+    "data": "Analytics",
+    "trends": "Trends",
+    "efficiency": "Efficiency",
+    "dailySummary": "Daily Summary"
+  },
+  "common": {
+    "search": "Search",
+    "reset": "Reset",
+    "export": "Export",
+    "import": "Import",
+    "add": "Add",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "noData": "No Data",
+    "loading": "Loading...",
+    "today": "Today",
+    "last7days": "Last 7 Days",
+    "last30days": "Last 30 Days",
+    "tokenUsage": "Token Usage",
+    "cost": "Cost",
+    "duration": "Duration",
+    "cacheHitRate": "Cache Hit",
+    "sessionCount": "Sessions"
+  }
+}

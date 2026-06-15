@@ -57,30 +57,7 @@ SessionStart ──→ 检测项目 ──→ 写 session（status=pending）
 
 ### 1.5 用户旅程
 
-```
-打开看板首页
-  │
-  ├── 仪表盘：今日概览卡片
-  │    看到 → 今日 6 次对话 | 32 万 token | $5.2 费用 | 缓存命中 45%
-  │
-  ├── 点击"会话列表"
-  │    看到 → 历史会话分页列表，按类型/日期筛选
-  │
-  ├── 点击某条会话
-  │    看到 → 标题、耗时、轮次时间线
-  │         → 每轮用了什么工具（Write×3、Bash×1）
-  │         → 调用了什么 Skill
-  │         → 事件：第 3 轮被打断、第 5 轮权限驳回
-  │
-  ├── 点击"趋势分析"
-  │    看到 → 近 30 天 token 消耗曲线
-  │         → 近 30 天耗时变化
-  │         → 缓存命中率趋势
-  │
-  └── 点击"效率报告"
-       看到 → coding 类型平均效率 vs debug 类型
-            → Opus vs Sonnet 的 token 效率对比
-```
+> 详见 `ui-design-requirements.md` §三（页面清单）和 §四（交互规范）。
 
 ### 1.6 数据模型（ER 图）
 
@@ -177,23 +154,30 @@ project (项目)  1 ── N  session (会话)  1 ── N  turn (轮次)
 **费用计算公式**：
 
 ```
-cost = (input_tokens / 1,000,000) × input_price_per_1m
+cost = ((input_tokens - cache_read_tokens) / 1,000,000) × input_price_per_1m
      + (output_tokens / 1,000,000) × output_price_per_1m
      + (cache_read_tokens / 1,000,000) × cache_read_price_per_1m
 ```
+
+> Claude API 的 `input_tokens` 已包含缓存命中的 token，需先减去缓存部分再按输入价格计费。
 
 **查询会话费用**：
 
 ```sql
 SELECT s.id, s.title,
-       ROUND((s.total_input_tokens / 1000000.0) * mp.input_price_per_1m
+       ROUND(((s.total_input_tokens - s.cache_read_tokens) / 1000000.0) * mp.input_price_per_1m
            + (s.total_output_tokens / 1000000.0) * mp.output_price_per_1m
            + (s.cache_read_tokens / 1000000.0) * mp.cache_read_price_per_1m, 6) AS cost_usd
 FROM session s
 JOIN model_price mp ON mp.model_name = s.model
   AND mp.effective_from <= DATE(s.start_time)
-ORDER BY mp.effective_from DESC
-LIMIT 1;
+  AND mp.id = (
+    SELECT mp2.id FROM model_price mp2
+    WHERE mp2.model_name = s.model
+      AND mp2.effective_from <= DATE(s.start_time)
+    ORDER BY mp2.effective_from DESC
+    LIMIT 1
+  );
 ```
 
 ---
@@ -275,7 +259,7 @@ LIMIT 1;
 | `tool_edit` | INT DEFAULT 0 | Edit 次数 | — |
 | `tool_bash` | INT DEFAULT 0 | Bash 次数 | — |
 | `tool_read` | INT DEFAULT 0 | Read / Grep / Glob / Agent 等 | — |
-| `turn_metadata` | JSON | 扩展字段 | 预留 |
+| `turn_metadata` | JSON | 扩展字段：`{"tools":[{"name":"Write","count":2,"files":["a.java"]}],"user_prompt":"..."}` | Stop Hook 写入 |
 | `created_at` | DATETIME DEFAULT NOW() | — | — |
 
 **索引**：`idx_turn_session` ON (session_id, turn_index)
@@ -540,7 +524,8 @@ def parse_transcript(jsonl_path):
             session_stats['cache_creation_tokens'] += turn['cache_creation_tokens']
 
             # 检测未完成响应（中断）
-            if m.get('stop_reason') not in ('end_turn', None):
+            # tool_use 是最常见的正常结束原因，不应算作中断
+            if m.get('stop_reason') in ('stop_sequence', 'max_tokens', 'refusal'):
                 session_stats['interrupt_count'] += 1
                 session_stats['events'].append(('interruption', len(turns), m.get('stop_reason', '')))
 
@@ -698,51 +683,13 @@ Phase 2（异步，Stop 后）：
 
 ### 6.5 settings.json 超时配置
 
-```json
-{
-  "hooks": {
-    "SessionStart": [{
-      "matcher": "",
-      "hooks": [{
-        "type": "command",
-        "command": "python $CLAUDE_PROJECT_DIR/.claude/hooks/session-start.py",
-        "timeout": 5
-      }]
-    }],
-    "Stop": [{
-      "matcher": "",
-      "hooks": [{
-        "type": "command",
-        "command": "python $CLAUDE_PROJECT_DIR/.claude/hooks/session-stop.py",
-        "timeout": 10
-      }]
-    }]
-  }
-}
-```
+> 详见 `project-structure-design.md` 的 Hook 脚本结构章节和 `.claude/settings.json` 实际配置。
 
 ---
 
 ### 6.6 数据库配置
 
-数据库连接信息放在项目根目录 `.env`：
-
-```ini
-# MySQL
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=your_password
-DB_NAME=claude_sessions
-```
-
-Hook 脚本通过 `python-dotenv` 加载：
-
-```python
-from dotenv import load_dotenv
-load_dotenv(os.path.join(CLAUDE_PROJECT_DIR, ".env"))
-db_host = os.getenv("DB_HOST", "127.0.0.1")
-```
+> 详见 `project-structure-design.md` §6.3 配置管理（多环境）。
 
 ### 6.7 异常降级策略
 
@@ -781,188 +728,17 @@ Level 3：事后恢复
 
 ## 八、Web 看板预想
 
-### 8.1 页面规划
-
-**概览视图**：
-
-| 页面 | 功能 | 说明 |
-|------|------|------|
-| 仪表盘 | 今日概览卡片 + 核心图表 | 首页，一眼看完今天用了多少 |
-| 趋势分析 | 近 7/30 天 token/耗时/会话数/缓存命中率曲线 | 时间序列图表页 |
-| 效率报告 | 按类型/模型看 token 效率对比 | 横向对比分析 |
-
-**管理列表**：
-
-| 页面 | 功能 | 说明 |
-|------|------|------|
-| 项目列表 | 所有被追踪的项目，含基本信息、最近会话时间、会话总数 | 管理多个项目 |
-| 会话列表 | 分页、按类型/日期/标签筛选、搜索标题 | 已有，增强筛选 |
-| 会话详情 | 轮次时间线 + 各轮工具概况 + 事件 + Skill + 文件变更 | 已有，增强内容 |
-
-**明细列表**：
-
-| 页面 | 功能 | 说明 |
-|------|------|------|
-| Skill 列表 | 所有使用过的 Skill，按使用次数排序 | 看哪些 Skill 用得最多 |
-| 事件日志 | 全局事件列表（错误、中断、压缩），按时间/类型/会话筛选 | 排查问题用 |
-| 模型记录 | 各模型的使用次数、总 token、平均效率 | 模型选型参考 |
-| 文件变更记录 | 按会话维度看改动了哪些文件类型 | 了解代码改动模式 |
-| 每日汇总 | 每日一行：会话数、token、费用、类型分布 | 日报表视图 |
-| 模型单价管理 | 模型 token 单价的增删改查 + 导入/导出（.xlsx） | 价格变动时维护 |
-
-**页面导航结构**：
-
-```
-首页（仪表盘）
-├── 项目管理
-├── 会话管理
-│   ├── 会话列表 → 会话详情
-│   └── 事件日志
-├── Skill 管理
-│   └── Skill 列表
-├── 数据分析
-│   ├── 趋势分析
-│   ├── 效率报告
-│   └── 每日汇总
-├── 模型管理
-│   ├── 模型使用记录
-│   └── 模型单价管理
-└── 文件变更记录
-```
-
-### 8.2 核心图表
-
-- 每日 token 消耗柱状图（input / output / cache 堆叠）
-- 会话类型饼图
-- 平均轮次耗时折线图
-- 缓存命中率趋势
-- 工具调用分布（Write / Edit / Bash 占比）
-
-### 8.3 API 端点设计
-
-所有接口以 `/api/v1` 为前缀，返回 JSON。
-
-**项目相关**：
-
-| 方法 | 路径 | 说明 | 查询参数 |
-|------|------|------|---------|
-| GET | `/api/v1/projects` | 项目列表（分页） | `page`, `size`, `keyword` |
-| GET | `/api/v1/projects/{id}` | 项目详情（含统计） | — |
-| POST | `/api/v1/projects` | 新建项目 | — |
-| PUT | `/api/v1/projects/{id}` | 编辑项目 | — |
-| DELETE | `/api/v1/projects/{id}` | 删除项目 | — |
-
-**会话相关**：
-
-| 方法 | 路径 | 说明 | 查询参数 |
-|------|------|------|---------|
-| GET | `/api/v1/sessions` | 会话列表（分页） | `page`, `size`, `type`, `model`, `date_from`, `date_to`, `keyword`, `project_id`, `tags` |
-| GET | `/api/v1/sessions/{id}` | 会话详情 | — |
-| GET | `/api/v1/sessions/{id}/turns` | 该会话轮次列表 | — |
-| GET | `/api/v1/sessions/{id}/skills` | 该会话 Skill 使用 | — |
-| GET | `/api/v1/sessions/{id}/events` | 该会话事件列表 | — |
-| GET | `/api/v1/sessions/{id}/file-changes` | 该会话文件变更详情 | — |
-
-**Skill 相关**：
-
-| 方法 | 路径 | 说明 | 查询参数 |
-|------|------|------|---------|
-| GET | `/api/v1/skills` | Skill 列表（分页） | `page`, `size`, `keyword`, `date_from`, `date_to`, `project_id` |
-| GET | `/api/v1/skills/{name}` | 某 Skill 使用详情 | `date_from`, `date_to` |
-| GET | `/api/v1/skills/{name}/stats` | 某 Skill 近 30 天每日调用趋势 | — |
-
-**事件相关**：
-
-| 方法 | 路径 | 说明 | 查询参数 |
-|------|------|------|---------|
-| GET | `/api/v1/events` | 全局事件列表（分页） | `page`, `size`, `type`, `date_from`, `date_to`, `project_id`, `session_id` |
-| GET | `/api/v1/events/types` | 事件类型枚举列表 | — |
-
-**模型相关**：
-
-| 方法 | 路径 | 说明 | 查询参数 |
-|------|------|------|---------|
-| GET | `/api/v1/models/stats` | 各模型使用统计 | `date_from`, `date_to`, `project_id` |
-| GET | `/api/v1/models/stats/export` | 导出模型统计 .xlsx | `date_from`, `date_to`, `project_id` |
-| GET | `/api/v1/models/prices` | 模型单价列表 | — |
-| POST | `/api/v1/models/prices` | 新增模型单价 | — |
-| PUT | `/api/v1/models/prices/{id}` | 编辑模型单价 | — |
-| DELETE | `/api/v1/models/prices/{id}` | 删除模型单价 | — |
-| POST | `/api/v1/models/prices/import` | 批量导入（.xlsx） | — |
-| GET | `/api/v1/models/prices/export` | 导出为 .xlsx | — |
-
-**文件变更相关**：
-
-| 方法 | 路径 | 说明 | 查询参数 |
-|------|------|------|---------|
-| GET | `/api/v1/files/summary` | 文件变更汇总（分页） | `page`, `size`, `keyword`, `date_from`, `date_to`, `file_type` |
-| GET | `/api/v1/files/export` | 导出文件变更 .xlsx | `date_from`, `date_to`, `file_type` |
-
-**统计相关**：
-
-| 方法 | 路径 | 说明 | 查询参数 |
-|------|------|------|---------|
-| GET | `/api/v1/stats/daily` | 每日概览 | `date` |
-| GET | `/api/v1/stats/daily-summary` | 每日汇总表（分页） | `page`, `size`, `date_from`, `date_to`, `project_id` |
-| GET | `/api/v1/stats/daily/export` | 导出每日汇总 .xlsx | `date_from`, `date_to`, `project_id` |
-| GET | `/api/v1/stats/trend` | 趋势数据 | `period`（7d/30d/90d）, `metric`（tokens/sessions/cache/avg_turns）, `group_by`（model）, `project_id` |
-| GET | `/api/v1/stats/by-type` | 按会话类型统计（含成功率） | `date_from`, `date_to`, `project_id` |
-| GET | `/api/v1/stats/by-tool` | 按工具类型统计 | `date_from`, `date_to`, `project_id` |
-| GET | `/api/v1/stats/cache-comparison` | 缓存命中 vs 未命中响应对比 | `date_from`, `date_to`, `project_id` |
-| GET | `/api/v1/stats/insights` | 智能洞察（模型切换、缓存节省等） | `project_id` |
-| GET | `/api/v1/stats/efficiency/export` | 导出效率报告 .xlsx | `date_from`, `date_to`, `project_id` |
-
-**响应示例**：
-
-```json
-// GET /api/v1/sessions?page=1&size=20&type=coding
-{
-  "total": 156,
-  "page": 1,
-  "size": 20,
-  "items": [
-    {
-      "id": 42,
-      "session_id": "abc123...",
-      "title": "帮我加一个校验接口",
-      "session_type": "coding",
-      "model": "claude-opus-4-8",
-      "start_time": "2026-06-12T10:00:00",
-      "duration_seconds": 1245,
-      "turn_count": 8,
-      "total_input_tokens": 45000,
-      "total_output_tokens": 8200,
-      "estimated_cost_usd": 0.85,
-      "tags": ["重要"]
-    }
-  ]
-}
-
-// GET /api/v1/stats/daily?date=2026-06-12
-{
-  "date": "2026-06-12",
-  "session_count": 6,
-  "total_duration_seconds": 5400,
-  "total_input_tokens": 320000,
-  "total_output_tokens": 65000,
-  "total_cost_usd": 5.20,
-  "cache_hit_rate": 0.45,
-  "type_breakdown": {
-    "coding": 3, "debug": 1, "inquiry": 2
-  }
-}
-```
+> **页面规划与导航结构**：详见 `ui-design-requirements.md` §三（页面清单）和 `project-structure-design.md` §3.1（路由定义）。
+>
+> **API 端点设计**：详见 `api-reference.md`（35 个端点完整规范）。
+>
+> **前端组件结构**：详见 `frontend-component-structure.md`（39 个 Vue 组件树和 Props）。
 
 ---
 
 ## 九、技术选型
 
-| 层 | 选型 | 说明 |
-|----|------|------|
-| 数据采集 | Python Hook（SessionStart + Stop） | — |
-| 数据库 | MySQL 8.0 | — |
-| 后端 API | Python FastAPI + SQLAlchemy + Pydantic | 与 Hook 同语言，复用工具模块 |
-| 前端 | Vue 3 + Vite + Element Plus + ECharts | 独立新建项目 |
+> 详见 `project-structure-design.md` §五（技术栈总览）。
 
 ---
 
@@ -991,7 +767,7 @@ Level 3：事后恢复
 
 | 任务 | 产出 |
 |------|------|
-| MySQL 建库建表 | `schema.sql`（7 张表） |
+| MySQL 建库建表 | `schema.sql`（6 张表） |
 | `.env` 配置文件 | `DB_HOST/PORT/USER/PASSWORD/NAME` |
 | Python 依赖安装 | `pymysql`、`python-dotenv` |
 | `db_utils.py` 公共模块 | 连接/查询/插入 封装 |

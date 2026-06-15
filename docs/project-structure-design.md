@@ -166,7 +166,7 @@ frontend/
 │   │       /sessions/:id            → 会话详情
 │   │       /skills                  → Skill 列表
 │   │       /events                  → 事件日志
-│   │       /models                  → 模型记录
+│   │       /models                  → 模型使用记录
 │   │       /models/prices            → 模型单价管理
 │   │       /files                   → 文件变更记录
 │   │       /trends                  → 趋势分析
@@ -191,23 +191,33 @@ frontend/
 │   ├── components/
 │   │   ├── layout/
 │   │   │   ├── AppLayout.vue        ← 主布局（侧边栏 + 顶栏 + 内容区）
-│   │   │   ├── SideMenu.vue         ← 侧边导航菜单
+│   │   │   ├── TopNavBar.vue        ← 顶部导航栏（项目选择器/主题/语言切换）
+│   │   │   ├── SideNavBar.vue       ← 侧边导航菜单（含菜单项）
 │   │   │   └── PageHeader.vue       ← 页面标题栏
 │   │   ├── common/
+│   │   │   ├── StatCard.vue         ← 统计卡片
+│   │   │   ├── DataTable.vue        ← 通用数据表格
 │   │   │   ├── Pagination.vue       ← 分页组件
 │   │   │   ├── DateRangePicker.vue  ← 日期范围选择
 │   │   │   ├── TagFilter.vue        ← 标签筛选器
-│   │   │   ├── StatCard.vue         ← 统计卡片
-│   │   │   └── DataTable.vue        ← 通用数据表格
+│   │   │   ├── SearchInput.vue      ← 搜索输入框
+│   │   │   ├── TagBadge.vue         ← 标签徽章
+│   │   │   ├── EmptyState.vue       ← 空数据占位
+│   │   │   ├── ConfirmDialog.vue    ← 确认弹窗
+│   │   │   └── Skeleton.vue         ← 骨架屏加载
 │   │   ├── charts/
-│   │   │   ├── TokenBarChart.vue    ← Token 消耗柱状图
-│   │   │   ├── TypePieChart.vue     ← 会话类型饼图
-│   │   │   ├── TrendLineChart.vue   ← 趋势折线图
-│   │   │   └── ToolDistChart.vue    ← 工具调用分布图
+│   │   │   ├── StackedBarChart.vue ← 堆叠柱状图（Token 消耗）
+│   │   │   ├── PieChart.vue        ← 饼图/环形图（类型/工具分布）
+│   │   │   ├── LineChart.vue       ← 折线图（趋势）
+│   │   │   └── ProgressBar.vue     ← 进度条（成功率/缓存命中率）
 │   │   └── session/
 │   │       ├── TurnTimeline.vue     ← 轮次时间线
-│   │       ├── SkillTagList.vue     ← Skill 标签列表
-│   │       └── EventList.vue        ← 事件列表
+│   │       ├── TurnCard.vue         ← 单个轮次卡片
+│   │       └── ToolCallItem.vue     ← 工具调用项
+│   │   ├── models/
+│   │   │   └── ModelCard.vue        ← 模型使用卡片
+│   │   └── stats/
+│   │       └── InsightItem.vue      ← 智能洞察条目
 │   │
 │   ├── api/
 │   │   ├── index.js                 ← Axios 实例 + 拦截器
@@ -279,26 +289,7 @@ npm run dev
 
 ### 3.4 核心布局
 
-```
-┌─────────────────────────────────────────────────┐
-│  TopBar：Logo + 项目名称                         │
-├──────────┬──────────────────────────────────────┤
-│          │                                      │
-│  Sidebar │  Content Area（Router View）          │
-│          │                                      │
-│  仪表盘   │  ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐   │
-│  项目管理  │  │卡片1 │ │卡片2 │ │卡片3 │ │卡片4 │   │
-│  会话管理  │  └─────┘ └─────┘ └─────┘ └─────┘   │
-│  Skill    │  ┌──────────────┐ ┌──────────────┐  │
-│  事件日志  │  │   图表区域    │ │   图表区域    │  │
-│  模型记录  │  └──────────────┘ └──────────────┘  │
-│  文件变更  │                                      │
-│  趋势分析  │                                      │
-│  效率报告  │                                      │
-│  每日汇总  │                                      │
-│          │                                      │
-└──────────┴──────────────────────────────────────┘
-```
+> 详见 `ui-design-requirements.md` §二（整体布局）和 `frontend-component-structure.md` §一（全局 Shell 组件树）。
 
 ---
 
@@ -349,9 +340,9 @@ backend/
 ├── migrations/
 │   ├── env.py                       ← 自动读取 SQLAlchemy 模型生成迁移
 │   └── versions/
-│       ├── 001_init.sql              ← 初始 6 张表
-│       ├── 002_add_model_price.sql   ← 新增模型单价表
-│       └── 003_add_session_tags.sql  ← session 加 tags 字段
+│       ├── 001_init.py              ← 初始 5 张表（project/session/turn/session_skill/session_event）
+│       ├── 002_add_model_price.py   ← 新增模型单价表
+│       └── 003_add_session_tags.py  ← session 加 tags 字段（初期不含，003 迁移新增）
 ```
 
 **操作流程**：
@@ -477,54 +468,18 @@ VITE_API_BASE_URL=https://your-domain.com/api/v1
 1. api/models.js                  ← 新增接口方法（已有文件追加）
 2. views/ModelPriceManage.vue     ← 新增页面组件
 3. router/index.js                ← 添加路由 { path, component }
-4. components/layout/SideMenu.vue ← 侧边栏新增菜单项
+4. components/layout/SideNavBar.vue ← 侧边栏新增菜单项（如使用自动渲染则不需要手动加）
 ```
 
 **核心原则**：每个功能独立在已有的对应目录下加文件，不破坏已有结构。
 
 ### 6.5 前端路由与菜单自动注册
 
-路由集中在一个文件，菜单从路由配置自动生成，避免手动维护两份路径：
-
-```js
-// router/index.js
-const routes = [
-  {
-    path: '/',
-    name: 'Dashboard',
-    component: () => import('@/views/Dashboard.vue'),
-    meta: { title: '仪表盘', icon: 'DataBoard', menu: 'home' }
-  },
-  {
-    path: '/models',
-    name: 'ModelUsage',
-    component: () => import('@/views/ModelRecord.vue'),
-    meta: { title: '模型使用记录', icon: 'Cpu', menu: 'models' }
-  },
-  {
-    path: '/models/prices',
-    name: 'ModelPriceManage',
-    component: () => import('@/views/ModelPriceManage.vue'),
-    meta: { title: '模型单价管理', icon: 'Money', menu: 'models' }
-  },
-  // 新增页面 = 加一个路由对象
-]
-```
-
-侧边栏从 `routes` 提取 `meta.menu` 分组和 `meta.title`、`meta.icon` 自动渲染，新增页面只需加路由，不需要改菜单组件。
+> 详见 `frontend-component-structure.md`（路由注册方式、菜单自动渲染）。
 
 ### 6.6 组件复用约定
 
-```
-components/
-├── common/          ← 跨页面通用组件（Pagination、StatCard、DataTable）
-├── charts/          ← 图表组件（TokenBarChart、TrendLineChart）
-├── session/         ← 会话模块专用组件（TurnTimeline、EventList）
-└── layout/          ← 布局组件（AppLayout、SideMenu）
-
-新增功能 = 先看 common/ 和 charts/ 有没有能复用的
-       = 没有 → 按功能放在对应目录
-```
+> 详见 `frontend-component-structure.md` §五（组件复用映射）。
 
 ### 6.7 依赖锁定
 
